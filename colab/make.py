@@ -1,7 +1,7 @@
 import pandas as pd,numpy as np,json,gzip,base64,re
 src=open('code/build3.py').read();exec(re.search(r"^EN=.*$",src,re.M).group(0))
 d=pd.read_pickle('results/table.pkl');pf=d[d.set=='pf'];tr=pf[(pf.ai==0)&(pf.src!='Manual')];ib=pf[(pf.ai==0)&(pf.src=='Manual')&(pf.y==0)&pf.t.map(en)]
-m=pd.read_pickle('results/table5.pkl');L=pd.read_csv('results/labels_claude.csv').set_index('id');lab=m.id.map(L.label);keep=~((lab=='Pakka nahi')|(lab.isna()&m.svc));m=m.assign(lab=lab,sub=m.id.map(L['sub']).fillna(''))[keep]
+m=pd.read_pickle('results/table5.pkl');L=pd.read_csv('results/labels_claude_original.csv').set_index('id');lab=m.id.map(L.label);keep=~((lab=='Pakka nahi')|(lab.isna()&m.svc));m=m.assign(lab=lab,sub=m.id.map(L['sub']).fillna(''))[keep]
 w=pd.read_pickle('results/table4.pkl');x=pd.read_pickle('results/table3.pkl');o=x[x.genre.isin(['political','mailing list (R-help)','old 2002 other'])].sample(800,random_state=0)
 c=lambda t:' '.join(t.split()[:260])
 D=dict(train_t=[c(t) for t in tr.t],train_y=[int(v) for v in tr.y],company=[dict(t=c(r.t),org=r.org,service=bool(r.lab=='Service' if isinstance(r.lab,str) else r.svc),sub=r.sub) for r in m.itertuples()],tpl=[c(t) for t in w[w.kind=='tpl'].t],pot_svc=[c(t) for t in w[(w.kind=='pot')&w.svc].t],pot_rest=[c(t) for t in w[(w.kind=='pot')&~w.svc].t],ordinary=[c(t) for t in o.t],inbox=[c(t) for t in ib.t])
